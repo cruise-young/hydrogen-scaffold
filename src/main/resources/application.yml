@@ -1,0 +1,126 @@
+spring:
+  application:
+    # 默认值由 Maven 从 pom.xml 的 artifactId 注入；部署时可用 APP_NAME 覆盖。
+    name: ${APP_NAME:@project.artifactId@}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:scaffold}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+      connect-timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 1
+  sql:
+    init:
+      mode: never
+  jackson:
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  web:
+    resources:
+      add-mappings: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    context-path: /
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [traceId=%X{traceId:-}] %logger{36} - %msg%n"
+
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 28800
+  active-timeout: 3600
+  is-concurrent: true
+  is-share: false
+  is-read-header: true
+  is-read-cookie: false
+  is-read-body: false
+  token-style: tik
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleteFlag
+      logic-not-delete-value: 0
+      logic-delete-value: 1
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+    enabled: true
+
+app:
+  redis:
+    sa-token-key-prefix: "${APP_KEY_PREFIX:${spring.application.name}}:sa-token:"
+  logging:
+    # 请求和响应日志的单段最大字符数，超过后截断，避免大报文占满日志文件。
+    max-payload-length: 8192
+    slow-request-threshold-ms: 1000
+  security:
+    login:
+      max-failures: 5
+      failure-window: 15m
+      lock-duration: 15m
+      redis-key-prefix: "${APP_KEY_PREFIX:${spring.application.name}}:auth:login:"
+  audit:
+    export-max-rows: 10000
+    retention-days: 180
+    cleanup-batch-size: 1000
+    cleanup-cron: "0 20 3 * * ?"
+  websocket:
+    endpoint: /api/v1/ws
+  bootstrap:
+    enabled: ${BOOTSTRAP_ENABLED:false}
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    # 首次初始化时通过环境变量传入至少 8 位密码；初始化完成后应关闭该开关。
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  ui:
+    # 角色权限与主题色能力默认保留但不在管理端展示。
+    role-permission-visible: false
+    theme-settings-visible: false
+    default-theme-color: "#008a66"
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
